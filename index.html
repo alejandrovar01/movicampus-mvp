@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoviCampus — Sistema de Movilidad Universitaria</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- PANTALLA 1: LOGIN -->
+    <section id="view-login" class="view active">
+        <div class="login-card">
+            <div class="brand-logo">🚌</div>
+            <h1 class="brand-title">MoviCampus</h1>
+            <p class="brand-slogan">Menos tiempo esperando, más tiempo aprendiendo...</p>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="role-select">Tipo de usuario</label>
+                    <select id="role-select" class="input-field">
+                        <option value="estudiante">Estudiante (Consultar rutas)</option>
+                        <option value="operador">Operador / Conductor (Gestionar flota)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Correo institucional</label>
+                    <input type="email" id="email" class="input-field" value="carlos.est@universidad.edu.co" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="password" class="input-field" value="12345678" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Iniciar sesión</button>
+            </form>
+            <p class="login-hint">Demo MVP: Selecciona el rol y haz clic en Iniciar sesión.</p>
+        </div>
+    </section>
+
+    <!-- APLICACIÓN PRINCIPAL (OCULTA HASTA INICIAR SESIÓN) -->
+    <div id="app-shell" class="hidden">
+        <header class="app-header">
+            <div class="header-left">
+                <span class="logo">🚌 MoviCampus</span>
+                <span id="role-badge" class="role-badge">Estudiante</span>
+            </div>
+            <div class="header-actions">
+                <button id="btn-nav-notifs" class="icon-btn" title="Notificaciones">
+                    🔔 <span id="notif-count" class="notif-badge">0</span>
+                </button>
+                <button id="btn-logout" class="btn-logout">Salir</button>
+            </div>
+        </header>
+
+        <main class="main-container">
+            <!-- PANTALLA 2: DASHBOARD ESTUDIANTE -->
+            <section id="view-student" class="sub-view hidden">
+                <div class="section-header">
+                    <h2>Hola, Carlos 👋</h2>
+                    <p>Consulta el estado real de las rutas universitarias.</p>
+                </div>
+
+                <input type="text" id="search-input" class="search-bar" placeholder="🔍 Buscar ruta o paradero (ej. Norte, Calle 80, Américas)...">
+
+                <div class="filter-bar">
+                    <button class="filter-chip active" data-filter="todas">Todas</button>
+                    <button class="filter-chip" data-filter="operativo">🟢 Operativo</button>
+                    <button class="filter-chip" data-filter="retrasado">🟡 Retrasado</button>
+                    <button class="filter-chip" data-filter="novedad">🔴 Novedad</button>
+                </div>
+
+                <div id="routes-list" class="routes-list">
+                    <!-- Las tarjetas se generan dinámicamente con JavaScript -->
+                </div>
+            </section>
+
+            <!-- PANTALLA 3: DETALLE DE RUTA -->
+            <section id="view-detail" class="sub-view hidden">
+                <button id="btn-back-student" class="btn-back">← Volver a rutas</button>
+                
+                <div class="detail-card">
+                    <div class="map-placeholder">
+                        <div class="map-route-line"></div>
+                        <span class="map-label">🗺️ Recorrido estimado hacia el Campus</span>
+                    </div>
+
+                    <div class="detail-body">
+                        <div class="detail-top">
+                            <h2 id="detail-name">Ruta</h2>
+                            <span id="detail-status-pill" class="route-status"></span>
+                        </div>
+                        <p id="detail-bus" class="meta-text"></p>
+                        <p id="detail-schedule" class="meta-text"></p>
+                        
+                        <div id="detail-note-box" class="note-box"></div>
+
+                        <h3>Paradas principales</h3>
+                        <ul id="detail-stops" class="stops-list"></ul>
+
+                        <button id="btn-toggle-alert" class="btn btn-primary"></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANTALLA 4: PANEL DE OPERADOR -->
+            <section id="view-operator" class="sub-view hidden">
+                <div class="section-header">
+                    <h2>Panel de Despacho 🚍</h2>
+                    <p>Actualiza el estado de la flota en tiempo real para notificar a los estudiantes.</p>
+                </div>
+
+                <div class="operator-card">
+                    <div class="form-group">
+                        <label for="operator-route-select">Seleccionar ruta / vehículo asignado</label>
+                        <select id="operator-route-select" class="input-field"></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="operator-note">Observación para estudiantes (opcional)</label>
+                        <input type="text" id="operator-note" class="input-field" placeholder="Ej. Congestión en Av. Boyacá, retraso de 15 min...">
+                    </div>
+
+                    <p class="action-label">Selecciona el estado operativo actual:</p>
+                    <div class="operator-buttons">
+                        <button class="btn-op op-green" onclick="actualizarEstadoOperador('operativo')">
+                            ✅ Móvil Operativo (A tiempo)
+                        </button>
+                        <button class="btn-op op-yellow" onclick="actualizarEstadoOperador('retrasado')">
+                            ⏱️ Móvil Retrasado (Tráfico pesado)
+                        </button>
+                        <button class="btn-op op-red" onclick="actualizarEstadoOperador('novedad')">
+                            ⚠️ Móvil con Novedad en Vía (Avería / Desvío)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="operator-preview">
+                    <h3>Estado actual de toda la flota</h3>
+                    <div id="operator-fleet-list" class="routes-list"></div>
+                    <button id="btn-reset-demo" class="btn btn-secondary">Restablecer datos iniciales</button>
+                </div>
+            </section>
+
+            <!-- PANTALLA 5: HISTORIAL DE NOTIFICACIONES -->
+            <section id="view-notifs" class="sub-view hidden">
+                <button id="btn-back-from-notifs" class="btn-back">← Volver</button>
+                <div class="section-header">
+                    <h2>Historial de Alertas 🔔</h2>
+                    <p>Reportes emitidos por el área de transporte universitario.</p>
+                </div>
+                <div id="notifs-list" class="notifs-list"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MENSAJE FLOTANTE (TOAST) -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
